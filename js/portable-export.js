@@ -363,13 +363,7 @@ function collectImageRefs(input) {
  return Array.from(new Map(refs.filter(r=>r.url).map(r=>[r.start+':'+r.end,r])).values());
 }
 
-function isLocalMarkdownLink(value) {
-    let url=String(value||'').trim().replace(/^<|>$/g,'');
-    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(url)) return false;
-    url=url.split(/[?#]/)[0];
-    try { url=decodeURIComponent(url); } catch (_) {}
-    return /\.(?:md|markdown)$/i.test(url);
-}
+function isLocalMarkdownLink(value) { return Boolean(String(value || '').trim()); }
 function stripMarkdownLinks(input) {
     const text=String(input||'');
     const fm=/^(?:\uFEFF)?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/.exec(text);
@@ -377,10 +371,13 @@ function stripMarkdownLinks(input) {
     const protectedAt=i=>inRanges(i,ranges)||/^(?: {4}|\t)/.test(body.slice(body.lastIndexOf('\n',i-1)+1,i));
     const escaped=i=>{let n=0;while(i>0&&body[--i]==='\\')n++;return n%2!==0;};
     const edits=[];
+    const linkedImage=/\[(!\[[^\]\n]*\]\(\s*(?:<[^>\n]*>|(?:[^\s()]|\([^\s()]*\))+)(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)|!\[[^\]\n]*\](?:\[[^\]\n]*\])?)\]\(\s*(?:<[^>\n]*>|(?:[^\s()]|\([^\s()]*\))+)(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g;
+    let linked;
+    while((linked=linkedImage.exec(body)))if(!protectedAt(linked.index)&&!escaped(linked.index))edits.push([linked.index,linked.index+linked[0].length,linked[1]]);
     const inline=/\[([^\]\n]*)\]\(\s*(<[^>\n]*>|(?:[^\s()]|\([^\s()]*\))+)(?:\s+(?:"[^"]*"|'[^']*'|\([^\s()]*\)))?\s*\)/g;
     let m;
     while((m=inline.exec(body))) {
-        if(protectedAt(m.index)||escaped(m.index)||body[m.index-1]==='!'||!isLocalMarkdownLink(m[2]))continue;
+        if(protectedAt(m.index)||escaped(m.index)||body[m.index-1]==='!'||!isLocalMarkdownLink(m[2])||edits.some(e=>e[0]<m.index+m[0].length&&e[1]>m.index))continue;
         edits.push([m.index,m.index+m[0].length,m[1]]);
     }
     const html=/<a\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>([\s\S]*?)<\/a\s*>/gi;
@@ -406,7 +403,12 @@ function stripMarkdownLinks(input) {
         if(m[1]){imageKeys.add(k);continue;}
         if(definitions.get(k))edits.push([m.index,m.index+m[0].length,m[2]]);
     }
+    // Preserve image definitions, including images nested inside removed links.
+    const imageRef=/!\[([^\]\n]+)\](?:\[([^\]\n]*)\])?(?!\()/g;
+    while((m=imageRef.exec(body)))if(!protectedAt(m.index)&&body[m.index+m[0].length]!=='(')imageKeys.add(key(m[2]||m[1]));
     for(const d of localDefs)if(!imageKeys.has(d.k))edits.push([d.start,d.end,'']);
+    const auto=/<((?:https?:\/\/|mailto:)[^<>\s]+|[^<>\s@]+@[^<>\s@]+)>/gi;
+    while((m=auto.exec(body)))if(!protectedAt(m.index)&&!edits.some(e=>e[0]<m.index+m[0].length&&e[1]>m.index))edits.push([m.index,m.index+m[0].length,m[1]]);
     let output=body;
     for(const [start,end,replacement] of edits.sort((a,b)=>b[0]-a[0]))output=output.slice(0,start)+replacement+output.slice(end);
     return (fm?fm[0]:'')+output;
