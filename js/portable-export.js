@@ -388,6 +388,25 @@ function stripMarkdownLinks(input) {
         if(protectedAt(m.index)||!isLocalMarkdownLink(m[1]??m[2]??m[3])||edits.some(e=>e[0]<m.index+m[0].length&&e[1]>m.index))continue;
         edits.push([m.index,m.index+m[0].length,m[4]]);
     }
+
+    const key=s=>s.trim().replace(/\s+/g,' ').toLowerCase();
+    const definitions=new Map(), localDefs=[];
+    const def=/^ {0,3}\[([^\]\n]+)\]:[ \t]*(<[^>\n]+>|[^\s]+)(?:[ \t]+[^\n]*)?(?:\r?\n|$)/gm;
+    while((m=def.exec(body))){
+        if(protectedAt(m.index))continue;
+        const k=key(m[1]);
+        if(!definitions.has(k))definitions.set(k,isLocalMarkdownLink(m[2]));
+        if(isLocalMarkdownLink(m[2]))localDefs.push({k,start:m.index,end:m.index+m[0].length});
+    }
+    const imageKeys=new Set();
+    const reference=/(!?)\[([^\]\n]+)\](?:\[([^\]\n]*)\])?(?!\()/g;
+    while((m=reference.exec(body))){
+        if(protectedAt(m.index)||escaped(m.index)||body[m.index+m[0].length]==='('||body[m.index+m[0].length]===':'||localDefs.some(d=>m.index>=d.start&&m.index<d.end)||edits.some(e=>e[0]<m.index+m[0].length&&e[1]>m.index))continue;
+        const k=key(m[3]||m[2]);
+        if(m[1]){imageKeys.add(k);continue;}
+        if(definitions.get(k))edits.push([m.index,m.index+m[0].length,m[2]]);
+    }
+    for(const d of localDefs)if(!imageKeys.has(d.k))edits.push([d.start,d.end,'']);
     let output=body;
     for(const [start,end,replacement] of edits.sort((a,b)=>b[0]-a[0]))output=output.slice(0,start)+replacement+output.slice(end);
     return (fm?fm[0]:'')+output;
