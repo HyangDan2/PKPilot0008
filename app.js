@@ -1392,7 +1392,7 @@
     }
 
     async function buildZipBundle(markdown) {
-        return window.PortableExport.buildBundle(markdown, collectImage, documentSlug());
+        return window.PortableExport.buildBundle(markdown, collectImage, documentSlug(), {stripMarkdownLinks: $('stripMarkdownLinks')?.checked !== false});
     }
 
     async function exportZip() {
@@ -1477,6 +1477,7 @@
         try {
             const clone = el.article.cloneNode(true);
             clone.querySelectorAll('.md-code-head').forEach((node) => node.remove());
+        if ($('stripMarkdownLinks')?.checked !== false) window.PortableExport.stripHtmlMarkdownLinks(clone);
             const images = Array.from(clone.querySelectorAll('img'));
             for (let i = 0; i < images.length; i += 1) {
                 const image = images[i];

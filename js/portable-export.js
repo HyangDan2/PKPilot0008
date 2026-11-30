@@ -362,8 +362,44 @@ function collectImageRefs(input) {
  const refs=fm.refs.concat(bodyRefs.map(r=>({...r,start:r.start+fm.end,end:r.end+fm.end})));
  return Array.from(new Map(refs.filter(r=>r.url).map(r=>[r.start+':'+r.end,r])).values());
 }
-async function buildBundle(markdown, collectImage, slug) {
- const text=String(markdown||''); const refs=collectImageRefs(text);
+
+function isLocalMarkdownLink(value) {
+    let url=String(value||'').trim().replace(/^<|>$/g,'');
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(url)) return false;
+    url=url.split(/[?#]/)[0];
+    try { url=decodeURIComponent(url); } catch (_) {}
+    return /\.(?:md|markdown)$/i.test(url);
+}
+function stripMarkdownLinks(input) {
+    const text=String(input||'');
+    const fm=/^(?:\uFEFF)?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/.exec(text);
+    const body=text.slice(fm?fm[0].length:0), ranges=codeRanges(body);
+    const protectedAt=i=>inRanges(i,ranges)||/^(?: {4}|\t)/.test(body.slice(body.lastIndexOf('\n',i-1)+1,i));
+    const escaped=i=>{let n=0;while(i>0&&body[--i]==='\\')n++;return n%2!==0;};
+    const edits=[];
+    const inline=/\[([^\]\n]*)\]\(\s*(<[^>\n]*>|(?:[^\s()]|\([^\s()]*\))+)(?:\s+(?:"[^"]*"|'[^']*'|\([^\s()]*\)))?\s*\)/g;
+    let m;
+    while((m=inline.exec(body))) {
+        if(protectedAt(m.index)||escaped(m.index)||body[m.index-1]==='!'||!isLocalMarkdownLink(m[2]))continue;
+        edits.push([m.index,m.index+m[0].length,m[1]]);
+    }
+    const html=/<a\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>([\s\S]*?)<\/a\s*>/gi;
+    while((m=html.exec(body))) {
+        if(protectedAt(m.index)||!isLocalMarkdownLink(m[1]??m[2]??m[3])||edits.some(e=>e[0]<m.index+m[0].length&&e[1]>m.index))continue;
+        edits.push([m.index,m.index+m[0].length,m[4]]);
+    }
+    let output=body;
+    for(const [start,end,replacement] of edits.sort((a,b)=>b[0]-a[0]))output=output.slice(0,start)+replacement+output.slice(end);
+    return (fm?fm[0]:'')+output;
+}
+function stripHtmlMarkdownLinks(container) {
+    container.querySelectorAll('a[href]').forEach(a=>{
+        if(isLocalMarkdownLink(a.getAttribute('href')))a.replaceWith(...a.childNodes);
+    });
+}
+
+async function buildBundle(markdown, collectImage, slug, options = {}) {
+ const text=options.stripMarkdownLinks ? stripMarkdownLinks(markdown) : String(markdown||''); const refs=collectImageRefs(text);
  const pending=Array.from(new Set(refs.map(r=>r.url)));
  const resolved=new Map(), assets=[], hashes=new Map(), missing=[];
  for(const url of pending) {
@@ -385,6 +421,6 @@ async function buildBundle(markdown, collectImage, slug) {
  const hash8=(await sha256Hex(new TextEncoder().encode(output))).slice(0,8);
  return {markdown:output,assets,replaced:refs.length,missed:0,images:assets.length,duplicates:Math.max(0,refs.length-assets.length),hash8,slug};
 }
-const api={collectImageRefs,buildBundle,imageMetadataRefs};
+const api={collectImageRefs,buildBundle,imageMetadataRefs,stripMarkdownLinks,stripHtmlMarkdownLinks};
 if(typeof module==='object'&&module.exports)module.exports=api; else root.PortableExport=api;
 })(typeof window!=='undefined'?window:globalThis);
