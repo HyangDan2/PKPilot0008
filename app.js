@@ -1532,14 +1532,17 @@ pre code{padding:0;border:none;background:none}
 .md-code{margin:20px 0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .md-code .code-block{margin:0;border:none;border-radius:0}
 img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
-table{width:100%;border-collapse:collapse;font-size:13px;margin:20px 0}
-th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
+table{width:max-content;min-width:100%;border-collapse:collapse;font-size:13px;margin:20px 0}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:break-word}
+td{max-width:30rem}
+td code{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:bottom;white-space:nowrap}
+th code{white-space:nowrap}
 th{color:var(--accent);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:6px}
 hr{border:0;height:1px;background:var(--line);margin:28px 0}
 input[type=checkbox]{accent-color:var(--accent)}
 footer{margin:56px auto 0;max-width:760px;color:#8B8598;font-size:11px;letter-spacing:.14em;text-transform:uppercase;border-top:1px solid var(--line);padding-top:18px}
-@media print{body{padding:0;background:#fff;color:#000}footer{display:none}pre,table{break-inside:avoid}}
+@media print{body{padding:0;background:#fff;color:#000}footer{display:none}pre,table{break-inside:avoid}.table-wrap{overflow:visible}table{width:100%;min-width:0}th,td{max-width:none;white-space:normal;overflow-wrap:break-word}td code,th code{white-space:normal;overflow-wrap:break-word}}
 </style>
 </head>
 <body>
