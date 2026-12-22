@@ -14,6 +14,11 @@ npm test        # node --test tests/unit/*.test.cjs
 `..`, remote and inline sources, percent-encoding) and `findInLocalMap` (path before suffix, suffix
 before the bare file name).
 
+`markdown-rendering.test.cjs` is a static contract check: `typographer: false`, no hard-coded
+`30rem` cell width, `word-break: keep-all` on `.markdown-body` and the standalone export, the
+cache-busting query strings, plus a vendored `markdown-it` check that straight quotes, brackets and
+inline code stay intact with `typographer: false`.
+
 ## E2E — `tests/e2e/`
 
 ```
@@ -35,7 +40,8 @@ npm run test:e2e
 | ZIP export | `buildZipBundle` packages `../assets` images into `assets/` and rewrites the body |
 | `?url=` document | a URL document still resolves `./img/dot.png` against its own address |
 | 320px layout | the folder button stays visible with no horizontal overflow at 390px and 320px |
-| table scroll | a table keeps its content width and scrolls sideways at 390px instead of squeezing cell text one character per line; inline code stays on one line; print width fits the page |
+| table scroll | a table keeps its content width, scrolls sideways at 390px instead of squeezing cell text one character per line, applies no fixed cell max-width, and inline code stays on one line; print width fits the page |
+| rendering parity | `typographer: false` keeps straight quotes, brackets (`[공지]`/`[x]`), links and task lists intact; `word-break: keep-all` covers body, lists, quotes and table cells without mid-word breaks; standalone HTML export mirrors it without a hard-coded cell width |
 
 Fixtures:
 
@@ -49,4 +55,5 @@ fixtures/folder/assets/sample.png
 fixtures/folder/assets/second.png
 fixtures/folder/images/local.png
 fixtures/table-scroll.md          table-scroll.spec.cjs: Korean prose, inline code and curly quotes in a 4-column table
+fixtures/rendering-parity.md      rendering-parity.spec.cjs: straight quotes, bracket text, links, task list, body/list/table Korean prose
 ```
