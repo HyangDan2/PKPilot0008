@@ -23,9 +23,9 @@ test('no hard-coded table cell width remains in the stylesheet or standalone exp
     assert.match(appJs, /body\{[^}]*word-break:keep-all/);
 });
 
-test('index.html cache-busting queries point at the fullwidth-doc build', () => {
-    assert.match(indexHtml, /style\.css\?v=20261222-fullwidth-doc/);
-    assert.match(indexHtml, /app\.js\?v=20261222-fullwidth-doc/);
+test('index.html cache-busting queries point at the header-tools build', () => {
+    assert.match(indexHtml, /style\.css\?v=20261222-header-tools/);
+    assert.match(indexHtml, /app\.js\?v=20261222-header-tools/);
 });
 
 test('document measure is released: full-width doc-inner/markdown-body/summary and keep-all header wrapping', () => {
