@@ -77,7 +77,7 @@ test('390px: table keeps its content width and scrolls sideways instead of squee
     expect(scrolled, 'the wrap can actually scroll').toBeGreaterThan(0);
 });
 
-test('1280px: short columns keep their width, long prose stays bounded, inline code stays on one line', async ({ page }) => {
+test('1280px: short columns keep their width, no fixed cell max-width is applied, inline code stays on one line', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await openTable(page);
     const m = await tableMetrics(page);
@@ -86,15 +86,12 @@ test('1280px: short columns keep their width, long prose stays bounded, inline c
     expect(m.headers[0]).toBeGreaterThanOrEqual(80);
     expect(m.cells[0].lines, '인라인 코드').toBe(1);
     expect(m.cells[3].lines, '가로 스크롤 유지').toBe(1);
+    expect(m.wrapScrollWidth, 'a wide table scrolls inside table-wrap instead of widening the page').toBeGreaterThan(m.wrapClientWidth + 50);
+    const maxWidths = await page.evaluate(() => Array.from(document.querySelectorAll('#article td')).map((td) => getComputedStyle(td).maxWidth));
+    for (const value of maxWidths) expect(value, 'no hard-coded td max-width').toBe('none');
     for (const cell of m.cells) {
-        expect(cell.width, `${cell.text} stays bounded`).toBeLessThanOrEqual(500);
         for (const lines of cell.codeLines) expect(lines, `${cell.text} code`).toBe(1);
     }
-    /* long prose wraps at word boundaries over a few lines, not one character per line */
-    const prose = m.cells.find((cell) => cell.text.startsWith('이 문장은'));
-    expect(prose).toBeTruthy();
-    expect(prose.lines).toBeGreaterThan(1);
-    expect(prose.lines).toBeLessThan(8);
 });
 
 test('print media: the table fits the page width and cells are allowed to wrap', async ({ page }) => {
