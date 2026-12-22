@@ -303,9 +303,12 @@ header .icon-btn, .header-actions a.header-icon { text-decoration: none; }
 .markdown-body hr { height: 1px; margin: 36px 0; border: 0; background: var(--border); }
 .markdown-body code { padding: 2px 6px; border: 1px solid var(--border-soft); border-radius: 4px; background: var(--surface-2); color: var(--accent-text); font-size: .86em; }
 .markdown-body img { display: block; max-width: 100%; height: auto; margin: 24px auto; border: 1px solid var(--border); border-radius: 6px; }
-.markdown-body .table-wrap { margin: 24px 0; overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
-.markdown-body table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-.markdown-body th, .markdown-body td { padding: 10px 13px; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: top; }
+.markdown-body .table-wrap { margin: 24px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.markdown-body table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.markdown-body th, .markdown-body td { padding: 10px 13px; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: top; word-break: keep-all; overflow-wrap: break-word; }
+.markdown-body td { max-width: 30rem; }
+.markdown-body td code { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; white-space: nowrap; }
+.markdown-body th code { white-space: nowrap; }
 .markdown-body th { background: var(--surface-2); color: var(--accent-text); font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 .markdown-body tr:last-child td { border-bottom: none; }
 .markdown-body .task-list { padding-left: 2px; list-style: none; }
@@ -482,6 +485,10 @@ header .icon-btn, .header-actions a.header-icon { text-decoration: none; }
     .markdown-body { max-width: none; font-size: 11pt; line-height: 1.65; color: #111111; }
     .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 { color: #111111; page-break-after: avoid; }
     .markdown-body .md-code, .markdown-body .table-wrap, .markdown-body blockquote, .markdown-body img { page-break-inside: avoid; }
+    .markdown-body .table-wrap { overflow: visible; }
+    .markdown-body table { width: 100%; min-width: 0; }
+    .markdown-body th, .markdown-body td { max-width: none; white-space: normal; overflow-wrap: break-word; }
+    .markdown-body td code, .markdown-body th code { white-space: normal; overflow-wrap: break-word; }
     .markdown-body a { color: #111111; text-decoration: underline; }
     .md-code-head { display: none; }
     .markdown-body .code-block { font-size: 9pt; background: #F5F5F5; }
