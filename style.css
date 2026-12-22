@@ -40,7 +40,6 @@
     --shadow: 0 1px 2px rgb(29 25 43 / 5%), 0 18px 40px rgb(29 25 43 / 6%);
     --header-h: 52px;
     --toc-w: 264px;
-    --measure: 960px;
     font-family: var(--sans);
     background: var(--background);
     color: var(--text);
@@ -240,13 +239,13 @@ header .icon-btn, .header-actions a.header-icon { text-decoration: none; }
 .doc { min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth; background: var(--surface); scrollbar-width: thin; }
 .doc:focus { outline: none; }
 .doc:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-/* the frame runs to the viewport edge; the running text keeps a readable measure */
-.doc-inner { width: 100%; max-width: calc(var(--measure) + 2 * clamp(20px, 3.4vw, 52px)); margin-inline: auto; padding: 30px clamp(20px, 3.4vw, 52px) calc(72px + var(--app-safe-area-bottom)); }
+/* the frame runs to the viewport edge and so does the running text — only the side padding stays */
+.doc-inner { width: 100%; max-width: none; margin-inline: auto; padding: 30px clamp(20px, 3.4vw, 52px) calc(72px + var(--app-safe-area-bottom)); }
 
 .doc-head { padding-bottom: 22px; margin-bottom: 24px; border-bottom: 1px solid var(--border); }
 .doc-eyebrow { margin: 0; color: var(--accent-text); font-family: var(--mono); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; }
-.doc-title { margin: 11px 0 0; font-size: clamp(26px, 3vw, 38px); line-height: 1.16; letter-spacing: -.045em; }
-.doc-summary { margin: 13px 0 0; max-width: 64ch; color: var(--text-body); font-size: 14.5px; line-height: 1.8; }
+.doc-title { margin: 11px 0 0; font-size: clamp(26px, 3vw, 38px); line-height: 1.16; letter-spacing: -.045em; word-break: keep-all; overflow-wrap: break-word; }
+.doc-summary { margin: 13px 0 0; max-width: none; color: var(--text-body); font-size: 14.5px; line-height: 1.8; word-break: keep-all; overflow-wrap: break-word; }
 .doc-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
 .doc-tags:empty { display: none; }
 .tag { padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-secondary); font-family: var(--mono); font-size: 10px; letter-spacing: .04em; }
@@ -280,7 +279,7 @@ header .icon-btn, .header-actions a.header-icon { text-decoration: none; }
 @media print { .asset-notice { display: none; } }
 
 /* ---------- markdown ---------- */
-.markdown-body { max-width: var(--measure); color: var(--text-body); font-size: 16px; line-height: 1.95; word-break: keep-all; overflow-wrap: break-word; }
+.markdown-body { max-width: none; color: var(--text-body); font-size: 16px; line-height: 1.95; word-break: keep-all; overflow-wrap: break-word; }
 .markdown-body > *:first-child { margin-top: 0; }
 .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4, .markdown-body h5, .markdown-body h6 { color: var(--text); letter-spacing: -.03em; line-height: 1.3; scroll-margin-top: 16px; }
 .markdown-body h1 { margin: 40px 0 16px; font-size: clamp(26px, 2.8vw, 32px); }
@@ -367,7 +366,7 @@ header .icon-btn, .header-actions a.header-icon { text-decoration: none; }
 
 /* help dialog — the old page-head + notes, opened only when asked for */
 .help-dialog { width: min(100% - 32px, 760px); }
-.help-lede { margin: 4px 0 0; max-width: 64ch; color: var(--text-body); font-size: 14px; line-height: 1.85; }
+.help-lede { margin: 4px 0 0; max-width: none; color: var(--text-body); font-size: 14px; line-height: 1.85; }
 .head-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0 0; padding: 0; list-style: none; }
 .head-chips li { padding: 5px 11px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text-secondary); font-family: var(--mono); font-size: 10px; letter-spacing: .04em; }
 .help-notes { display: grid; gap: 10px; margin-top: 20px; }
@@ -474,7 +473,7 @@ header .icon-btn, .header-actions a.header-icon { text-decoration: none; }
 
 /* ---------- print / PDF: unpin the app shell, print the whole document ---------- */
 @media print {
-    :root { --bg: #FFFFFF; --background: #FFFFFF; --surface: #FFFFFF; --surface-2: #FFFFFF; --text: #111111; --text-body: #222222; --border: #DDDDDD; --border-soft: #EEEEEE; --accent: #6B4CD6; --accent-text: #6B4CD6; --text-secondary: #555555; --measure: none; }
+    :root { --bg: #FFFFFF; --background: #FFFFFF; --surface: #FFFFFF; --surface-2: #FFFFFF; --text: #111111; --text-body: #222222; --border: #DDDDDD; --border-soft: #EEEEEE; --accent: #6B4CD6; --accent-text: #6B4CD6; --text-secondary: #555555; }
     html, body { height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; display: block !important; background: #FFFFFF; color: #111111; font-size: 11.5pt; }
     .site-header, .io-bar, .url-bar, .doc-bar, .toc, .doc-end, .toast, .hd2-theme-toggle, .skip-link, .drop-hint, .frontmatter-card, .md-dialog, .help-dialog, .to-top { display: none !important; }
     .app, .viewer, .doc-layout { display: block !important; height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; border: none !important; background: #FFFFFF; }

@@ -23,9 +23,30 @@ test('no hard-coded table cell width remains in the stylesheet or standalone exp
     assert.match(appJs, /body\{[^}]*word-break:keep-all/);
 });
 
-test('index.html cache-busting queries point at the tasklist-fix build', () => {
-    assert.match(indexHtml, /style\.css\?v=20261222-tasklist-fix/);
-    assert.match(indexHtml, /app\.js\?v=20261222-tasklist-fix/);
+test('index.html cache-busting queries point at the fullwidth-doc build', () => {
+    assert.match(indexHtml, /style\.css\?v=20261222-fullwidth-doc/);
+    assert.match(indexHtml, /app\.js\?v=20261222-fullwidth-doc/);
+});
+
+test('document measure is released: full-width doc-inner/markdown-body/summary and keep-all header wrapping', () => {
+    assert.doesNotMatch(styleCss, /--measure:\s*960px/);
+    assert.doesNotMatch(styleCss, /64ch/);
+    assert.match(styleCss, /\.doc-inner\s*\{[^}]*max-width:\s*none/);
+    assert.match(styleCss, /\.markdown-body\s*\{[^}]*max-width:\s*none/);
+    assert.match(styleCss, /\.doc-summary\s*\{[^}]*max-width:\s*none/);
+    assert.match(styleCss, /\.doc-title\s*\{[^}]*word-break:\s*keep-all[^}]*overflow-wrap:\s*break-word/);
+    assert.match(styleCss, /\.doc-summary\s*\{[^}]*word-break:\s*keep-all[^}]*overflow-wrap:\s*break-word/);
+    assert.match(styleCss, /\.help-lede\s*\{[^}]*max-width:\s*none/);
+    /* the TOC sidebar width stays untouched */
+    assert.match(styleCss, /--toc-w:\s*264px/);
+});
+
+test('standalone HTML export has no 760px cap and mirrors full-width + keep-all/break-word', () => {
+    assert.doesNotMatch(appJs, /max-width:\s*760px/);
+    assert.match(appJs, /main\{max-width:none;width:100%;margin:0\}/);
+    assert.match(appJs, /footer\{[^}]*margin:56px 0 0;max-width:none;width:100%/);
+    assert.match(appJs, /body\{[^}]*word-break:keep-all;overflow-wrap:break-word/);
+    assert.match(appJs, /h1,h2,h3,h4\{[^}]*word-break:keep-all;overflow-wrap:break-word/);
 });
 
 test('inline code is plain inline flow (no nowrap, no inline-block scrollbar) in stylesheet and standalone export', () => {

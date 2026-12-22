@@ -1519,9 +1519,9 @@
 :root{color-scheme:light dark;--bg:#FAFAFD;--fg:#1D192B;--body:#3F3950;--accent:#8B6CE8;--line:#E8E4F2;--soft:#F7F5FE}
 @media (prefers-color-scheme:dark){:root{--bg:#0B1020;--fg:#EEF2FF;--body:#C6D0E9;--accent:#A78BFA;--line:#253154;--soft:#1A2340}}
 *{box-sizing:border-box}
-body{margin:0;padding:48px 20px 72px;background:var(--bg);color:var(--body);font:16px/1.9 system-ui,-apple-system,"Pretendard","Segoe UI","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
-main{max-width:760px;margin:0 auto}
-h1,h2,h3,h4{color:var(--fg);line-height:1.3;letter-spacing:-.03em;margin:34px 0 12px}
+body{margin:0;padding:48px 20px 72px;background:var(--bg);color:var(--body);font:16px/1.9 system-ui,-apple-system,"Pretendard","Segoe UI","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:none;width:100%;margin:0}
+h1,h2,h3,h4{color:var(--fg);line-height:1.3;letter-spacing:-.03em;margin:34px 0 12px;word-break:keep-all;overflow-wrap:break-word}
 h1{font-size:30px}h2{font-size:23px;padding-top:16px;border-top:1px solid var(--line)}h3{font-size:19px}
 p{margin:0 0 15px}a{color:var(--accent)}
 ul,ol{padding-left:22px}li{margin-bottom:6px}
@@ -1539,7 +1539,7 @@ th{color:var(--accent);font-size:11px;letter-spacing:.08em;text-transform:upperc
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:6px}
 hr{border:0;height:1px;background:var(--line);margin:28px 0}
 input[type=checkbox]{accent-color:var(--accent)}
-footer{margin:56px auto 0;max-width:760px;color:#8B8598;font-size:11px;letter-spacing:.14em;text-transform:uppercase;border-top:1px solid var(--line);padding-top:18px}
+footer{margin:56px 0 0;max-width:none;width:100%;color:#8B8598;font-size:11px;letter-spacing:.14em;text-transform:uppercase;border-top:1px solid var(--line);padding-top:18px}
 @media print{body{padding:0;background:#fff;color:#000}footer{display:none}pre,table{break-inside:avoid}.table-wrap{overflow:visible}table{width:100%;min-width:0}th,td{white-space:normal;overflow-wrap:break-word}pre code{white-space:pre-wrap;overflow-wrap:break-word}}
 </style>
 </head>
