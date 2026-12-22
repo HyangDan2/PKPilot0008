@@ -26,3 +26,14 @@ title: "렌더링 정합성 점검"
 | 모바일 | 좁은 화면에서 셀 글자가 한 글자씩 세로로 쪼개지지 않고 단어 단위로 줄바꿈되어야 합니다 | `390x844` 뷰포트 | 좌우로 밀려야 함 |
 | 대괄호 | [공지] 와 `[x]` 같은 대괄호 텍스트도 셀 안에서 깨지지 않아야 합니다 | `word-break: keep-all` | 표시 유지 |
 | 서술형 | 표 안에 들어가는 아주 긴 한국어 설명입니다. 셀에 서술이 길게 들어가도 표가 세로로 찌그러지지 않고 필요한 너비만큼 넓어져 가로로 스크롤되어야 합니다 | 자동 너비 | 균형 유지 |
+
+## 코드 블록
+
+```js
+const viewer = new HD2Viewer();
+const longLine = "fenced code keeps white-space: pre and scrolls inside its own pre block instead of wrapping";
+```
+
+| 인라인 코드 | 설명 |
+| --- | --- |
+| `diagnostic_build=true&webview_origin=http://127.0.0.1:PORT&backend_status=denied` | 긴 인라인 코드도 가로 스크롤바 없이 인라인 흐름으로 표시됩니다 |

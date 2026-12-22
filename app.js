@@ -1525,11 +1525,11 @@ h1,h2,h3,h4{color:var(--fg);line-height:1.3;letter-spacing:-.03em;margin:34px 0 
 h1{font-size:30px}h2{font-size:23px;padding-top:16px;border-top:1px solid var(--line)}h3{font-size:19px}
 p{margin:0 0 15px}a{color:var(--accent)}
 ul,ol{padding-left:22px}li{margin-bottom:6px}
+.task-list{padding-left:2px;list-style:none}.task-list li.task-item{position:relative;padding-left:23px}.task-list li.task-item>input[type=checkbox],.task-list li.task-item>p>input[type=checkbox]{position:absolute;left:0;top:.48em;margin:0;width:14px;height:14px}
 blockquote{margin:20px 0;padding:4px 0 4px 16px;border-left:3px solid var(--accent);color:var(--fg)}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;padding:2px 6px;border:1px solid var(--line);border-radius:4px;background:var(--soft);white-space:nowrap}
-:not(pre)>code{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:bottom}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;padding:2px 6px;border:1px solid var(--line);border-radius:4px;background:var(--soft)}
 pre{margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:6px;background:var(--soft);overflow-x:auto;font-size:12.5px;line-height:1.7}
-pre code{display:inline;padding:0;border:none;background:none;max-width:none;overflow:visible;white-space:pre}
+pre code{display:inline;padding:0;border:none;background:none;white-space:pre}
 .md-code{margin:20px 0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .md-code .code-block{margin:0;border:none;border-radius:0}
 img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
@@ -1540,7 +1540,7 @@ th{color:var(--accent);font-size:11px;letter-spacing:.08em;text-transform:upperc
 hr{border:0;height:1px;background:var(--line);margin:28px 0}
 input[type=checkbox]{accent-color:var(--accent)}
 footer{margin:56px auto 0;max-width:760px;color:#8B8598;font-size:11px;letter-spacing:.14em;text-transform:uppercase;border-top:1px solid var(--line);padding-top:18px}
-@media print{body{padding:0;background:#fff;color:#000}footer{display:none}pre,table{break-inside:avoid}.table-wrap{overflow:visible}table{width:100%;min-width:0}th,td,:not(pre)>code{white-space:normal;overflow-wrap:break-word}:not(pre)>code{display:inline;max-width:none;overflow:visible}pre code{white-space:pre-wrap;overflow-wrap:break-word}}
+@media print{body{padding:0;background:#fff;color:#000}footer{display:none}pre,table{break-inside:avoid}.table-wrap{overflow:visible}table{width:100%;min-width:0}th,td{white-space:normal;overflow-wrap:break-word}pre code{white-space:pre-wrap;overflow-wrap:break-word}}
 </style>
 </head>
 <body>

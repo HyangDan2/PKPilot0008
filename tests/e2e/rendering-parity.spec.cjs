@@ -116,12 +116,54 @@ test('keep-all applies to every markdown area and no hard-coded cell max-width r
     for (const lines of blocks) {
         expect(lines.length).toBeGreaterThan(0);
         for (let i = 0; i < lines.length - 1; i += 1) {
+            /* a break is valid when whitespace sits on either side of it: the collapsed
+               space may live at the start of the next line (e.g. after an inline code span) */
             expect(
-                /\s$/.test(lines[i]),
+                /\s$/.test(lines[i]) || /^\s/.test(lines[i + 1]),
                 `mid-word break: "${lines[i].slice(-12)}" | "${lines[i + 1].slice(0, 12)}"`,
             ).toBe(true);
         }
     }
+});
+
+test('inline code is plain inline flow with no nowrap or horizontal scrollbar; fenced code keeps pre', async ({ page }) => {
+    await openFixture(page, 390);
+
+    const styles = await page.evaluate(() => {
+        const inlineCodes = [...document.querySelectorAll('#article code')].filter((code) => !code.closest('pre'));
+        const pre = document.querySelector('#article pre');
+        const preCode = pre.querySelector('code');
+        return {
+            inline: inlineCodes.map((code) => {
+                const cs = getComputedStyle(code);
+                return {
+                    text: code.textContent.slice(0, 24),
+                    display: cs.display,
+                    whiteSpace: cs.whiteSpace,
+                    overflowX: cs.overflowX,
+                    scrollableX: code.scrollWidth > code.clientWidth + 1,
+                };
+            }),
+            pre: {
+                overflowX: getComputedStyle(pre).overflowX,
+                scrollableX: pre.scrollWidth > pre.clientWidth + 1,
+                codeWhiteSpace: getComputedStyle(preCode).whiteSpace,
+                codeDisplay: getComputedStyle(preCode).display,
+            },
+        };
+    });
+
+    expect(styles.inline.length).toBeGreaterThan(4);
+    for (const code of styles.inline) {
+        expect(code.display, `${code.text}: inline code stays inline`).toBe('inline');
+        expect(code.whiteSpace, `${code.text}: inline code wraps normally`).toBe('normal');
+        expect(code.overflowX, `${code.text}: inline code never gets a horizontal scrollbar`).toBe('visible');
+        expect(code.scrollableX).toBe(false);
+    }
+    /* fenced code blocks keep their own horizontal scrolling and pre whitespace */
+    expect(styles.pre.overflowX).toBe('auto');
+    expect(styles.pre.codeWhiteSpace).toBe('pre');
+    expect(styles.pre.codeDisplay).toBe('inline');
 });
 
 test('standalone HTML export mirrors keep-all and has no hard-coded cell width', async ({ page }) => {
@@ -135,4 +177,11 @@ test('standalone HTML export mirrors keep-all and has no hard-coded cell width',
     expect(html).not.toContain('30rem');
     expect(html).toContain("'single quote'");
     expect(html).toContain('[공지]');
+    /* inline code has no nowrap/inline-block scroll rule in the export template either */
+    expect(html).not.toMatch(/code\{font-family:[^}]*white-space:nowrap/);
+    expect(html).not.toContain(':not(pre)>code{display:inline-block');
+    expect(html).toMatch(/pre code\{[^}]*white-space:pre\}/);
+    /* checklist items use block flow with the checkbox in the left padding */
+    expect(html).toContain('.task-list li.task-item{position:relative;padding-left:23px}');
+    expect(html).not.toMatch(/\.task-list li\{[^}]*display:flex/);
 });
