@@ -301,9 +301,8 @@ header .icon-btn, .header-actions a.header-icon { text-decoration: none; }
 .markdown-body blockquote p { margin: 0 0 10px; }
 .markdown-body blockquote p:last-child { margin-bottom: 0; }
 .markdown-body hr { height: 1px; margin: 36px 0; border: 0; background: var(--border); }
-.markdown-body code { padding: 2px 6px; border: 1px solid var(--border-soft); border-radius: 4px; background: var(--surface-2); color: var(--accent-text); font-size: .86em; white-space: nowrap; }
-.markdown-body :not(pre) > code { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; }
-.markdown-body pre code { display: inline; max-width: none; overflow: visible; white-space: pre; }
+.markdown-body code { padding: 2px 6px; border: 1px solid var(--border-soft); border-radius: 4px; background: var(--surface-2); color: var(--accent-text); font-size: .86em; }
+.markdown-body pre code { display: inline; white-space: pre; }
 .markdown-body img { display: block; max-width: 100%; height: auto; margin: 24px auto; border: 1px solid var(--border); border-radius: 6px; }
 .markdown-body .table-wrap { margin: 24px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
 .markdown-body table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 13.5px; }
@@ -311,8 +310,9 @@ header .icon-btn, .header-actions a.header-icon { text-decoration: none; }
 .markdown-body th { background: var(--surface-2); color: var(--accent-text); font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 .markdown-body tr:last-child td { border-bottom: none; }
 .markdown-body .task-list { padding-left: 2px; list-style: none; }
-.markdown-body .task-list li { display: flex; align-items: flex-start; gap: 9px; }
-.markdown-body .task-list input[type="checkbox"] { margin: 7px 0 0; width: 14px; height: 14px; flex: none; accent-color: var(--accent); }
+.markdown-body .task-list li.task-item { position: relative; padding-left: 23px; }
+.markdown-body .task-list li.task-item > input[type="checkbox"],
+.markdown-body .task-list li.task-item > p > input[type="checkbox"] { position: absolute; left: 0; top: 0.48em; margin: 0; width: 14px; height: 14px; accent-color: var(--accent); }
 
 /* code blocks — header bar with language badge + copy */
 .md-code { margin: 22px 0; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); overflow: hidden; }
@@ -486,8 +486,7 @@ header .icon-btn, .header-actions a.header-icon { text-decoration: none; }
     .markdown-body .md-code, .markdown-body .table-wrap, .markdown-body blockquote, .markdown-body img { page-break-inside: avoid; }
     .markdown-body .table-wrap { overflow: visible; }
     .markdown-body table { width: 100%; min-width: 0; }
-    .markdown-body th, .markdown-body td, .markdown-body :not(pre) > code { white-space: normal; overflow-wrap: break-word; }
-    .markdown-body :not(pre) > code { display: inline; max-width: none; overflow: visible; }
+    .markdown-body th, .markdown-body td { white-space: normal; overflow-wrap: break-word; }
     .markdown-body pre code { white-space: pre-wrap; overflow-wrap: break-word; }
     .markdown-body a { color: #111111; text-decoration: underline; }
     .md-code-head { display: none; }

@@ -15,9 +15,10 @@ npm test        # node --test tests/unit/*.test.cjs
 before the bare file name).
 
 `markdown-rendering.test.cjs` is a static contract check: `typographer: false`, no hard-coded
-`30rem` cell width, `word-break: keep-all` on `.markdown-body` and the standalone export, the
-cache-busting query strings, plus a vendored `markdown-it` check that straight quotes, brackets and
-inline code stay intact with `typographer: false`.
+`30rem` cell width, `word-break: keep-all` on `.markdown-body` and the standalone export, plain
+inline-flow code (no `nowrap`/`inline-block` scrollbar), block-flow `.task-list li.task-item` with
+the checkbox in the padding, the cache-busting query strings, plus a vendored `markdown-it` check
+that straight quotes, brackets and inline code stay intact with `typographer: false`.
 
 ## E2E — `tests/e2e/`
 
@@ -41,7 +42,8 @@ npm run test:e2e
 | `?url=` document | a URL document still resolves `./img/dot.png` against its own address |
 | 320px layout | the folder button stays visible with no horizontal overflow at 390px and 320px |
 | table scroll | a table keeps its content width, scrolls sideways at 390px instead of squeezing cell text one character per line, applies no fixed cell max-width, and inline code stays on one line; print width fits the page |
-| rendering parity | `typographer: false` keeps straight quotes, brackets (`[공지]`/`[x]`), links and task lists intact; `word-break: keep-all` covers body, lists, quotes and table cells without mid-word breaks; standalone HTML export mirrors it without a hard-coded cell width |
+| rendering parity | `typographer: false` keeps straight quotes, brackets (`[공지]`/`[x]`), links and task lists intact; `word-break: keep-all` covers body, lists, quotes and table cells without mid-word breaks; inline code is plain inline flow (`display: inline`, `white-space: normal`, `overflow-x: visible`) with no scrollbar while fenced code keeps `pre`; standalone HTML export mirrors it without a hard-coded cell width |
+| task list flow | section 5 "Addendum A" style checklist lines mixing inline `code`, `strong` and parentheses keep one paragraph flow: `li.task-item` is a `list-item` (never flex), its checkbox sits in the 23px left gutter aligned with the first line, nested and loose task lists align the same way, and no inline code token gets a horizontal scrollbar; standalone export carries the same task-list CSS |
 
 Fixtures:
 
@@ -55,5 +57,6 @@ fixtures/folder/assets/sample.png
 fixtures/folder/assets/second.png
 fixtures/folder/images/local.png
 fixtures/table-scroll.md          table-scroll.spec.cjs: Korean prose, inline code and curly quotes in a 4-column table
-fixtures/rendering-parity.md      rendering-parity.spec.cjs: straight quotes, bracket text, links, task list, body/list/table Korean prose
+fixtures/rendering-parity.md      rendering-parity.spec.cjs: straight quotes, bracket text, links, task list, body/list/table Korean prose, fenced and long inline code
+fixtures/task-list-flow.md        task-list-flow.spec.cjs: Addendum A checklist lines with many inline code tokens, nested/loose task lists and the section 7 verdict table
 ```

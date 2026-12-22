@@ -23,9 +23,30 @@ test('no hard-coded table cell width remains in the stylesheet or standalone exp
     assert.match(appJs, /body\{[^}]*word-break:keep-all/);
 });
 
-test('index.html cache-busting queries point at the markdown-parity build', () => {
-    assert.match(indexHtml, /style\.css\?v=20261222-markdown-parity/);
-    assert.match(indexHtml, /app\.js\?v=20261222-markdown-parity/);
+test('index.html cache-busting queries point at the tasklist-fix build', () => {
+    assert.match(indexHtml, /style\.css\?v=20261222-tasklist-fix/);
+    assert.match(indexHtml, /app\.js\?v=20261222-tasklist-fix/);
+});
+
+test('inline code is plain inline flow (no nowrap, no inline-block scrollbar) in stylesheet and standalone export', () => {
+    assert.doesNotMatch(styleCss, /\.markdown-body\s+code\s*\{[^}]*white-space:\s*nowrap/);
+    assert.doesNotMatch(styleCss, /:not\(pre\)\s*>\s*code/);
+    assert.doesNotMatch(styleCss, /\.markdown-body\s+code\s*\{[^}]*overflow-x:\s*auto/);
+    assert.match(styleCss, /\.markdown-body\s+pre\s+code\s*\{[^}]*white-space:\s*pre/);
+    assert.match(styleCss, /\.markdown-body\s+\.table-wrap\s*\{[^}]*overflow-x:\s*auto/);
+
+    assert.doesNotMatch(appJs, /:not\(pre\)>code\{display:inline-block/);
+    assert.doesNotMatch(appJs, /:not\(pre\)>code/);
+    assert.doesNotMatch(appJs, /code\{font-family:[^}]*white-space:nowrap/);
+    assert.match(appJs, /pre code\{[^}]*white-space:pre\}/);
+});
+
+test('task list items use block flow and keep the checkbox in the left padding (not flex)', () => {
+    assert.doesNotMatch(styleCss, /\.task-list\s+li\s*\{[^}]*display:\s*flex/);
+    assert.match(styleCss, /\.task-list\s+li\.task-item\s*\{[^}]*position:\s*relative[^}]*padding-left:\s*23px/);
+    assert.match(styleCss, /\.task-list\s+li\.task-item\s*>\s*input\[type="checkbox"\][^{]*\{[^}]*position:\s*absolute[^}]*left:\s*0/);
+    assert.match(appJs, /\.task-list li\.task-item\{position:relative;padding-left:23px\}/);
+    assert.match(appJs, /input\[type=checkbox\]\{position:absolute;left:0/);
 });
 
 test('markdown-it with typographer:false keeps straight quotes, brackets and code intact', () => {
